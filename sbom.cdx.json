@@ -1,0 +1,172 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:b4ec24cd-7012-442d-83f6-78e916e240d6",
+  "version": 1,
+  "dependencies": [
+    {
+      "ref": "app:frosh/platform-share-basket@2.1.4",
+      "dependsOn": [
+        "pkg:composer/shopware/administration",
+        "pkg:composer/shopware/core",
+        "pkg:composer/shopware/storefront",
+        "pkg:npm/%40shopware-ag/storefront-types@0.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40popperjs/core@2.11.8"
+    },
+    {
+      "ref": "pkg:npm/%40shopware-ag/storefront-types@0.1.0",
+      "dependsOn": [
+        "pkg:npm/%40types/bootstrap@5.2.10"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40types/bootstrap@5.2.10",
+      "dependsOn": [
+        "pkg:npm/%40popperjs/core@2.11.8"
+      ]
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-12-21T12:58:03Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "shopware",
+          "name": "shopware-cli",
+          "version": "0.23.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:frosh/platform-share-basket@2.1.4",
+      "group": "frosh",
+      "name": "platform-share-basket",
+      "version": "2.1.4",
+      "description": "Shopware Plugin to share your basket",
+      "purl": "pkg:composer/frosh/platform-share-basket@2.1.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "FriendsOfShopware",
+      "url": [
+        "https://friendsofshopware.de",
+        "https://github.com/FriendsOfShopware/FroshPlatformShareBasket"
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/administration",
+      "group": "shopware",
+      "name": "administration",
+      "purl": "pkg:composer/shopware/administration",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.6.0 || ~6.7.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/core",
+      "group": "shopware",
+      "name": "core",
+      "purl": "pkg:composer/shopware/core",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.6.0 || ~6.7.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/storefront",
+      "group": "shopware",
+      "name": "storefront",
+      "purl": "pkg:composer/shopware/storefront",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.6.0 || ~6.7.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40popperjs/core@2.11.8",
+      "group": "@popperjs",
+      "name": "core",
+      "version": "2.11.8",
+      "purl": "pkg:npm/%40popperjs/core@2.11.8",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f5b2dd1a92c0ab9fdb06661a7c18c63006742c6ef016b19017e38a1734dbcb1c6a8039ca15c668d98a886cb7043b4aa2a76d1e3b6a474d8beba57960fcfa0e8"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@popperjs/core/-/core-2.11.8.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40shopware-ag/storefront-types@0.1.0",
+      "group": "@shopware-ag",
+      "name": "storefront-types",
+      "version": "0.1.0",
+      "purl": "pkg:npm/%40shopware-ag/storefront-types@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7d033eb8da2ae628ff04254cc57e69b442ab3abe51aa5698d43a861edb2e5a780896f17329cfb93f4151b1884cc8da0186fa460240297542eb92232f3cb7449f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@shopware-ag/storefront-types/-/storefront-types-0.1.0.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40types/bootstrap@5.2.10",
+      "group": "@types",
+      "name": "bootstrap",
+      "version": "5.2.10",
+      "purl": "pkg:npm/%40types/bootstrap@5.2.10",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1765fe71deb9e75b5ea7432f559ea733cbfb5e018dfedc2974d0e3a92d5350ced814d12d4185a4f9d2809c7f93d60afa4200a818c3e5e3cef1c3ff615e8a1ada"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/bootstrap/-/bootstrap-5.2.10.tgz"
+        }
+      ]
+    }
+  ]
+}
