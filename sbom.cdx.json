@@ -1,0 +1,123 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:fbe1b15d-9c96-48d6-82ec-cb0102218aa3",
+  "version": 1,
+  "dependencies": [
+    {
+      "ref": "app:frosh/platform-share-basket@1.2.1",
+      "dependsOn": [
+        "pkg:composer/shopware/administration",
+        "pkg:composer/shopware/core",
+        "pkg:composer/shopware/storefront",
+        "pkg:npm/%40friendsofshopware/storefront-types@0.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40friendsofshopware/storefront-types@0.1.1"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-12-21T12:56:52Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "shopware",
+          "name": "shopware-cli",
+          "version": "0.23.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:frosh/platform-share-basket@1.2.1",
+      "group": "frosh",
+      "name": "platform-share-basket",
+      "version": "1.2.1",
+      "description": "Shopware Plugin to share your basket",
+      "purl": "pkg:composer/frosh/platform-share-basket@1.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "FriendsOfShopware",
+      "url": [
+        "https://friendsofshopware.de",
+        "https://github.com/FriendsOfShopware/FroshPlatformShareBasket"
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/administration",
+      "group": "shopware",
+      "name": "administration",
+      "purl": "pkg:composer/shopware/administration",
+      "versionRange": "vers:composer/>=6.5.0|<6.6.0",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.5.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/core",
+      "group": "shopware",
+      "name": "core",
+      "purl": "pkg:composer/shopware/core",
+      "versionRange": "vers:composer/>=6.5.0|<6.6.0",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.5.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:composer/shopware/storefront",
+      "group": "shopware",
+      "name": "storefront",
+      "purl": "pkg:composer/shopware/storefront",
+      "versionRange": "vers:composer/>=6.5.0|<6.6.0",
+      "isExternal": true,
+      "properties": [
+        {
+          "name": "shopware-cli:composer:constraint",
+          "value": "~6.5.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40friendsofshopware/storefront-types@0.1.1",
+      "group": "@friendsofshopware",
+      "name": "storefront-types",
+      "version": "0.1.1",
+      "purl": "pkg:npm/%40friendsofshopware/storefront-types@0.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5e531a60c8d26f31a84fbf18095f5400f7cd4f57614a9bbd5f7106af0f164e1d54f21bc94a1ea5a2123d1f6dc7afc74c2ab274ae60f0409fca106b69a2457cd7"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@friendsofshopware/storefront-types/-/storefront-types-0.1.1.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "js/frosh-platform-share-basket-DWIJ7GOX.js",
+    "name": "frosh-platform-share-basket",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "css/frosh-platform-share-basket-7DTBZ2ED.css"
+    ]
+  }
+}
