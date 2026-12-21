@@ -12,11 +12,20 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route(defaults: ['_routeScope' => ['api']])]
 class ShareBasketController extends AbstractController
 {
+    private const SORTABLE_FIELDS = ['productName', 'productNumber', 'saveCount', 'totalQuantity'];
+
+    private const SORT_DIRECTIONS = ['ASC', 'DESC'];
+
+    private const FILTER_COLUMNS = [
+        'sales_channel_id' => 'shareBasket.sales_channel_id',
+    ];
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -76,15 +85,17 @@ class ShareBasketController extends AbstractController
 
         foreach ($request->get('sortings') as $condition) {
             $query->addOrderBy(
-                $condition['field'],
-                $condition['order'],
+                $this->getSortField($condition['field'] ?? null),
+                $this->getSortDirection($condition['order'] ?? null),
             );
         }
 
         foreach ($request->get('filters') as $condition) {
+            $column = $this->getFilterColumn($condition['field'] ?? null);
+
             foreach (explode('|', (string) $condition['value']) as $value) {
                 $parameter = $query->createNamedParameter(Uuid::fromHexToBytes($value));
-                $filters[] = $condition['field'] . ' = ' . $parameter;
+                $filters[] = $column . ' = ' . $parameter;
             }
         }
 
@@ -101,5 +112,34 @@ class ShareBasketController extends AbstractController
             'total' => $totalCount,
             'data' => $data,
         ]);
+    }
+
+    private function getSortField(mixed $field): string
+    {
+        if (!\is_string($field) || !\in_array($field, self::SORTABLE_FIELDS, true)) {
+            throw new BadRequestHttpException('Unsupported sorting field.');
+        }
+
+        return $field;
+    }
+
+    private function getSortDirection(mixed $direction): string
+    {
+        $normalizedDirection = \is_string($direction) ? strtoupper($direction) : null;
+
+        if (!\in_array($normalizedDirection, self::SORT_DIRECTIONS, true)) {
+            throw new BadRequestHttpException('Unsupported sorting direction.');
+        }
+
+        return $normalizedDirection;
+    }
+
+    private function getFilterColumn(mixed $field): string
+    {
+        if (!\is_string($field) || !isset(self::FILTER_COLUMNS[$field])) {
+            throw new BadRequestHttpException('Unsupported filter field.');
+        }
+
+        return self::FILTER_COLUMNS[$field];
     }
 }
