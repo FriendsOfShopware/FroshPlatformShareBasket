@@ -62,5 +62,20 @@
             <label>Display saved carts for customers from all sales channels</label>
             <label lang="de-DE">Anzeige gespeicherter Warenkörbe für Kunden aus allen Vertriebskanälen</label>
         </input-field>
+
+        <input-field type="bool">
+            <name>appendUtmParameters</name>
+            <defaultValue>false</defaultValue>
+            <label>Append UTM parameters to shared links</label>
+            <label lang="de-DE">UTM-Parameter an geteilte Links anhängen</label>
+            <helpText>Sets utm_medium to "share" and utm_source to "link", "email", "facebook", "whatsapp" or "webshare".</helpText>
+            <helpText lang="de-DE">Setzt utm_medium auf "share" und utm_source auf "link", "email", "facebook", "whatsapp" oder "webshare".</helpText>
+        </input-field>
+
+        <input-field type="text">
+            <name>utmCampaign</name>
+            <label>UTM campaign</label>
+            <label lang="de-DE">UTM-Kampagne</label>
+        </input-field>
     </card>
 </config>
