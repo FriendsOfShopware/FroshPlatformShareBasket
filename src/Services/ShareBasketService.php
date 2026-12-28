@@ -7,6 +7,7 @@ namespace Frosh\ShareBasket\Services;
 use Frosh\ShareBasket\Core\Content\ShareBasket\Aggregate\ShareBasketLineItem\ShareBasketLineItemEntity;
 use Frosh\ShareBasket\Core\Content\ShareBasket\Events\ShareBasketAddLineItemEvent;
 use Frosh\ShareBasket\Core\Content\ShareBasket\Events\ShareBasketCleanupCriteriaEvent;
+use Frosh\ShareBasket\Core\Content\ShareBasket\Events\ShareBasketLineItemCreatedEvent;
 use Frosh\ShareBasket\Core\Content\ShareBasket\Events\ShareBasketPrepareLineItemEvent;
 use Frosh\ShareBasket\Core\Content\ShareBasket\ShareBasketCollection;
 use Frosh\ShareBasket\Core\Content\ShareBasket\ShareBasketDefinition;
@@ -405,6 +406,10 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
         $lineItem->setStackable($shareBasketLineItemEntity->isStackable());
         $lineItem->setRemovable($shareBasketLineItemEntity->isRemovable());
         $lineItem->setPayload(['id' => $productId]);
+
+        $this->eventDispatcher->dispatch(
+            new ShareBasketLineItemCreatedEvent($lineItem, $shareBasketLineItemEntity, $salesChannelContext),
+        );
 
         return $lineItem;
     }
