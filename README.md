@@ -8,6 +8,7 @@ This plugin allows your customers to save the current basket and share it via li
 * The link can be conveniently copied to the clipboard by button.
 * Configuration via the Shopware Admin.
 * Basic statistics about stored products.
+* Overview of all saved baskets and their items in the Shopware Admin.
 
 
 ![Demonstration](https://raw.githubusercontent.com/FriendsOfShopware/FroshPlatformShareBasket/main/src/Resources/store/images/description_0.gif)
