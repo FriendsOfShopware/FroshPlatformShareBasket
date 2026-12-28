@@ -28,6 +28,7 @@ class FroshPlatformShareBasket extends Plugin
             return;
         }
 
+        $connection->executeStatement('DROP TABLE IF EXISTS `frosh_share_basket_customer`');
         $connection->executeStatement('DROP TABLE IF EXISTS `frosh_share_basket_line_item`');
         $connection->executeStatement('DROP TABLE IF EXISTS `frosh_share_basket`');
     }
