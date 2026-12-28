@@ -17,6 +17,9 @@ Module.register('frosh-share-basket', {
         list: {
             component: 'frosh-share-basket-list',
             path: 'list',
+            meta: {
+                privilege: 'frosh_share_basket.viewer',
+            },
         },
         overview: {
             component: 'frosh-share-basket-overview',
@@ -34,6 +37,7 @@ Module.register('frosh-share-basket', {
             path: 'frosh.share.basket.list',
             icon: 'default-shopping-paper-bag-product',
             parent: 'sw-marketing',
+            privilege: 'frosh_share_basket.viewer',
         },
         {
             label: 'frosh-share-basket.overview.title',
