@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Frosh\ShareBasket\Storefront\Controller;
 
+use Frosh\ShareBasket\Exception\ShareBasketNotFoundException;
 use Frosh\ShareBasket\Services\CustomerShareBasketServiceInterface;
 use Frosh\ShareBasket\Services\ShareBasketServiceInterface;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Shopware\Storefront\Controller\StorefrontController;
@@ -20,6 +22,7 @@ class ShareBasketController extends StorefrontController
         private readonly ShareBasketServiceInterface $shareBasketService,
         private readonly CustomerShareBasketServiceInterface $customerShareBasketService,
         private readonly SystemConfigService $systemConfigService,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -30,7 +33,9 @@ class ShareBasketController extends StorefrontController
             $data = $this->shareBasketService->prepareLineItems($context);
             $froshShareBasketUrl = $this->shareBasketService->saveCart($request, $data, $context);
             $froshShareBasketState = 'cartSaved';
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            $this->logger->error('Could not save a shared basket', ['exception' => $exception]);
+
             $froshShareBasketState = 'cartError';
             $froshShareBasketUrl = null;
         }
@@ -51,7 +56,11 @@ class ShareBasketController extends StorefrontController
             $this->shareBasketService->loadCart($request, $context);
             $froshShareBasketState = 'cartLoaded';
             $this->addFlash('success', $this->trans('frosh-share-basket.cartLoaded'));
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            if (!$exception instanceof ShareBasketNotFoundException) {
+                $this->logger->error('Could not load a shared basket', ['exception' => $exception]);
+            }
+
             $froshShareBasketState = 'cartNotFound';
             $this->addFlash('danger', $this->trans('frosh-share-basket.cartNotFound'));
         }
