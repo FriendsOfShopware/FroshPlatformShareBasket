@@ -33,6 +33,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ShareBasketService implements ShareBasketServiceInterface
 {
+    private const DEFAULT_CLEANUP_INTERVAL_IN_MONTHS = 6;
+
     public function __construct(
         private readonly CartService $cartService,
         private readonly EntityRepository $shareBasketRepository,
@@ -160,7 +162,11 @@ class ShareBasketService implements ShareBasketServiceInterface
 
     public function cleanup(): ?EntityWrittenContainerEvent
     {
-        $months = (int) $this->systemConfigService->get('ShareBasket.config.interval') ?: 6;
+        $months = (int) $this->systemConfigService->get('FroshPlatformShareBasket.config.interval');
+        if ($months < 1) {
+            $months = self::DEFAULT_CLEANUP_INTERVAL_IN_MONTHS;
+        }
+
         $dateTime = new \DateTime();
         $dateTime->modify(sprintf('-%s months', $months));
 
