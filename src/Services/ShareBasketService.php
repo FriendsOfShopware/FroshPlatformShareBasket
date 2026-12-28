@@ -11,10 +11,12 @@ use Frosh\ShareBasket\Core\Content\ShareBasket\Events\ShareBasketPrepareLineItem
 use Frosh\ShareBasket\Core\Content\ShareBasket\ShareBasketCollection;
 use Frosh\ShareBasket\Core\Content\ShareBasket\ShareBasketDefinition;
 use Frosh\ShareBasket\Core\Content\ShareBasket\ShareBasketEntity;
+use Frosh\ShareBasket\Exception\ShareBasketNotFoundException;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\LineItem\LineItem;
+use Shopware\Core\Checkout\Cart\LineItemFactoryHandler\PromotionLineItemFactory;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
-use Shopware\Core\Checkout\Promotion\Cart\PromotionItemBuilder;
 use Shopware\Core\Checkout\Promotion\Cart\PromotionProcessor;
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Defaults;
@@ -40,6 +42,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 readonly class ShareBasketService implements ShareBasketServiceInterface
 {
+    private const MAX_PERSIST_ATTEMPTS = 4;
+
     private const DEFAULT_CLEANUP_INTERVAL_IN_MONTHS = 6;
 
     /**
@@ -57,6 +61,8 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
         private EventDispatcherInterface $eventDispatcher,
         #[Autowire(service: 'frosh_share_basket_customer.repository')]
         private EntityRepository $shareBasketCustomerRepository,
+        private PromotionLineItemFactory $promotionLineItemFactory,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -71,7 +77,7 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
             ->addFilter(new EqualsFilter('hash', $data['hash']))
         ;
 
-        $shareBasketEntity = $this->froshShareBasketRepository->search($criteria, $salesChannelContext->getContext())->first();
+        $shareBasketEntity = $this->froshShareBasketRepository->search($criteria, $salesChannelContext->getContext())->getEntities()->first();
         if ($shareBasketEntity instanceof ShareBasketEntity) {
             $data['id'] = $shareBasketEntity->getId();
             $data['basketId'] = $shareBasketEntity->getBasketId();
@@ -105,10 +111,10 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
         $criteria->addAssociation('lineItems');
 
         /** @var ShareBasketEntity|null $shareBasketEntity */
-        $shareBasketEntity = $this->froshShareBasketRepository->search($criteria, $salesChannelContext->getContext())->first();
+        $shareBasketEntity = $this->froshShareBasketRepository->search($criteria, $salesChannelContext->getContext())->getEntities()->first();
 
         if (!$shareBasketEntity instanceof ShareBasketEntity) {
-            throw new \RuntimeException(\sprintf('Could not found a shared basket with id %s', $basketId));
+            throw new ShareBasketNotFoundException((string) $basketId);
         }
 
         $request->getSession()->set('froshShareBasketHash', $shareBasketEntity->getHash());
@@ -243,13 +249,68 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
                 }
 
                 if ($shareBasketLineItemEntity->getType() === PromotionProcessor::LINE_ITEM_TYPE) {
-                    $lineItems[] = $this->addPromotion($shareBasketLineItemEntity);
+                    $promotion = $this->addPromotion($salesChannelContext, $shareBasketLineItemEntity);
+                    $lineItems[$promotion->getId()] = $promotion;
                 }
-            } catch (\Exception) {
+            } catch (\Exception $exception) {
+                $this->logger->error('Could not restore a line item of a shared basket', [
+                    'lineItemIdentifier' => $shareBasketLineItemEntity->getLineItemIdentifier(),
+                    'exception' => $exception,
+                ]);
             }
         }
 
-        $this->cartService->add($cart, $lineItems, $salesChannelContext);
+        $this->addLineItemsToCart($cart, $lineItems, $salesChannelContext);
+    }
+
+    /**
+     * @param array<LineItem> $lineItems
+     */
+    private function addLineItemsToCart(Cart $cart, array $lineItems, SalesChannelContext $salesChannelContext): void
+    {
+        try {
+            $this->addOrRollBack($cart, $lineItems, $salesChannelContext);
+
+            return;
+        } catch (\Exception $exception) {
+            $batchException = $exception;
+        }
+
+        $failures = [];
+        foreach ($lineItems as $lineItem) {
+            try {
+                $this->addOrRollBack($cart, [$lineItem], $salesChannelContext);
+            } catch (\Exception $exception) {
+                $failures[] = ['lineItemId' => $lineItem->getId(), 'exception' => $exception];
+            }
+        }
+
+        if ($cart->getLineItems()->count() === 0) {
+            throw $batchException;
+        }
+
+        $this->logger->warning('Could not add all line items of a shared basket at once', ['exception' => $batchException]);
+
+        foreach ($failures as $failure) {
+            $this->logger->error('Could not add a line item of a shared basket to the cart', $failure);
+        }
+    }
+
+    /**
+     * @param array<LineItem> $lineItems
+     */
+    private function addOrRollBack(Cart $cart, array $lineItems, SalesChannelContext $salesChannelContext): void
+    {
+        $previousLineItems = clone $cart->getLineItems();
+
+        try {
+            $clonedLineItems = array_map(static fn (LineItem $lineItem): LineItem => clone $lineItem, $lineItems);
+            $this->cartService->add($cart, $clonedLineItems, $salesChannelContext);
+        } catch (\Exception $exception) {
+            $cart->setLineItems($previousLineItems);
+
+            throw $exception;
+        }
     }
 
     /**
@@ -257,20 +318,23 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
      */
     private function persistCart(Request $request, SalesChannelContext $salesChannelContext, array $data, int $attempts = 0): ?string
     {
-        if ($attempts > 3) {
-            return null;
-        }
-
         try {
             $id = Uuid::randomHex();
             $data['id'] = $id;
             $result = $this->froshShareBasketRepository->create([$data], $salesChannelContext->getContext());
 
             $this->persistSavedCartToCustomer($id, $salesChannelContext);
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            ++$attempts;
+            if ($attempts >= self::MAX_PERSIST_ATTEMPTS) {
+                $this->logger->error('Could not persist a shared basket', ['exception' => $exception]);
+
+                return null;
+            }
+
             $data['basketId'] = $this->generateShareBasketId();
 
-            return $this->persistCart($request, $salesChannelContext, $data, ++$attempts);
+            return $this->persistCart($request, $salesChannelContext, $data, $attempts);
         }
 
         $event = $result->getEventByEntityName(ShareBasketDefinition::ENTITY_NAME);
@@ -346,12 +410,12 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
     }
 
     private function addPromotion(
+        SalesChannelContext $salesChannelContext,
         ShareBasketLineItemEntity $shareBasketLineItemEntity,
     ): LineItem {
-        $itemBuilder = new PromotionItemBuilder();
-
-        return $itemBuilder->buildPlaceholderItem(
-            $shareBasketLineItemEntity->getIdentifier(),
+        return $this->promotionLineItemFactory->create(
+            ['referencedId' => $shareBasketLineItemEntity->getIdentifier()],
+            $salesChannelContext,
         );
     }
 
