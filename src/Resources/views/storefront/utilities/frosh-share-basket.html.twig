@@ -13,6 +13,8 @@
     {% set shareUrls = shareUrls|merge({ (source): shareUrl }) %}
 {% endfor %}
 
+{% set shareTitle = 'frosh-share-basket.shareTitle'|trans ~ ' ' ~ config('core.basicInformation.shopName') %}
+
 {% block layout_utilities_frosh_share_basket %}
     <div class="js-frosh-share-basket-container">
 
@@ -40,7 +42,7 @@
                 {% if config('FroshPlatformShareBasket.config.email') %}
                     <a class="btn btn-primary btn-share-basket-email"
                        target="_blank"
-                       href="mailto:%20?subject={{ "frosh-share-basket.shareTitle"|trans }}%20{{ config('core.basicInformation.shopName') }}&body={{ shareUrls.email|url_encode }}">
+                       href="mailto:%20?subject={{ shareTitle|url_encode }}&body={{ shareUrls.email|url_encode }}">
                         {{ "frosh-share-basket.email"|trans }}
                     </a>
                 {% endif %}
@@ -50,7 +52,7 @@
                 {% if config('FroshPlatformShareBasket.config.facebook') %}
                     <a class="btn btn-primary btn-share-basket-facebook"
                        target="_blank"
-                       href="https://www.facebook.com/sharer/sharer.php?quote={{ "frosh-share-basket.shareTitle"|trans }} {{ config('core.basicInformation.shopName') }}&u={{ shareUrls.facebook|url_encode }}">
+                       href="https://www.facebook.com/sharer/sharer.php?quote={{ shareTitle|url_encode }}&u={{ shareUrls.facebook|url_encode }}">
                         {{ "frosh-share-basket.facebook"|trans }}
                     </a>
                 {% endif %}
@@ -60,7 +62,7 @@
                 {% if config('FroshPlatformShareBasket.config.whatsapp') %}
                     <a class="btn btn-primary btn-share-basket-whatsapp"
                        target="_blank"
-                       href="https://api.whatsapp.com/send?text={{ "frosh-share-basket.shareTitle"|trans }} {{ config('core.basicInformation.shopName') }} {{ shareUrls.whatsapp|url_encode }}">
+                       href="https://api.whatsapp.com/send?text={{ shareTitle|url_encode }}%20{{ shareUrls.whatsapp|url_encode }}">
                         {{ "frosh-share-basket.whatsapp"|trans }}
                     </a>
                 {% endif %}
@@ -69,7 +71,7 @@
             {% block frosh_share_basket_web_button %}
                 {% if config('FroshPlatformShareBasket.config.webshare') %}
                     <button class="btn btn-primary btn-share-basket-webshare"
-                            data-share-title="{{ "frosh-share-basket.shareTitle"|trans }} {{ config('core.basicInformation.shopName') }}"
+                            data-share-title="{{ shareTitle }}"
                             data-share-text=""
                             data-share-url="{{ shareUrls.webshare }}">
                         {{ "frosh-share-basket.webshare"|trans }}
