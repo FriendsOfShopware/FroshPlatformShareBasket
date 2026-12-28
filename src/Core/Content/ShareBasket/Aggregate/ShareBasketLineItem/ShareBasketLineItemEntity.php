@@ -23,13 +23,13 @@ class ShareBasketLineItemEntity extends Entity
 
     protected string $shareBasketId;
 
-    protected ShareBasketEntity $shareBasket;
+    protected ?ShareBasketEntity $shareBasket = null;
 
     protected bool $removable = false;
 
     protected bool $stackable = false;
 
-    protected ProductEntity $product;
+    protected ?ProductEntity $product = null;
 
     /**
      * @var array<string>|null
@@ -78,7 +78,7 @@ class ShareBasketLineItemEntity extends Entity
         $this->shareBasketId = $shareBasketId;
     }
 
-    public function getShareBasket(): ShareBasketEntity
+    public function getShareBasket(): ?ShareBasketEntity
     {
         return $this->shareBasket;
     }
@@ -108,7 +108,7 @@ class ShareBasketLineItemEntity extends Entity
         $this->stackable = $stackable;
     }
 
-    public function getProduct(): ProductEntity
+    public function getProduct(): ?ProductEntity
     {
         return $this->product;
     }
