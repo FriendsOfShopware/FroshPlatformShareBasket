@@ -6,6 +6,7 @@ namespace Frosh\ShareBasket\Storefront\Controller;
 
 use Frosh\ShareBasket\Exception\ShareBasketNotFoundException;
 use Frosh\ShareBasket\Services\CustomerShareBasketServiceInterface;
+use Frosh\ShareBasket\Services\PaginatedCustomerShareBasketServiceInterface;
 use Frosh\ShareBasket\Services\ShareBasketServiceInterface;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -71,8 +72,8 @@ class ShareBasketController extends StorefrontController
         );
     }
 
-    #[Route(path: 'account/saved-carts', name: 'frontend.frosh.share-basket.account.saved-carts', methods: ['GET'], defaults: ['_loginRequired' => true])]
-    public function accountLoadBaskets(SalesChannelContext $context): Response
+    #[Route(path: 'account/saved-carts', name: 'frontend.frosh.share-basket.account.saved-carts', methods: ['GET', 'POST'], defaults: ['_loginRequired' => true, 'XmlHttpRequest' => true])]
+    public function accountLoadBaskets(Request $request, SalesChannelContext $context): Response
     {
         $showSavedCarts = $this->systemConfigService->getBool(
             'FroshPlatformShareBasket.config.showSavedCartsInCustomerAccount',
@@ -85,10 +86,25 @@ class ShareBasketController extends StorefrontController
             return $this->redirectToRoute('frontend.account.home.page');
         }
 
+        $searchResult = null;
+        if ($this->customerShareBasketService instanceof PaginatedCustomerShareBasketServiceInterface) {
+            $page = (int) ($request->request->get('p') ?? $request->query->get('p', '1'));
+            $searchResult = $this->customerShareBasketService->loadPaginatedCustomerCarts($context, $page);
+            $savedBaskets = $searchResult?->getEntities();
+
+            $isPageOutOfRange = $searchResult?->getTotal() > 0 && $savedBaskets?->count() === 0;
+            if ($isPageOutOfRange) {
+                return $this->redirectToRoute('frontend.frosh.share-basket.account.saved-carts');
+            }
+        } else {
+            $savedBaskets = $this->customerShareBasketService->loadCustomerCarts($context);
+        }
+
         return $this->renderStorefront(
             '@Storefront/storefront/page/account/saved-carts/index.html.twig',
             [
-                'froshSavedBaskets' => $this->customerShareBasketService->loadCustomerCarts($context),
+                'froshSavedBaskets' => $savedBaskets,
+                'froshSavedBasketsSearchResult' => $searchResult,
             ],
         );
     }
