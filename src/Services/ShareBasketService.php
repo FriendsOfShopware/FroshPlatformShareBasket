@@ -230,7 +230,7 @@ readonly class ShareBasketService implements ShareBasketServiceInterface
         ShareBasketEntity $shareBasketEntity,
     ): void {
         $lineItems = [];
-        foreach ($shareBasketEntity->getLineItems() as $shareBasketLineItemEntity) {
+        foreach ($shareBasketEntity->getLineItems() ?? [] as $shareBasketLineItemEntity) {
             try {
                 $this->eventDispatcher->dispatch(
                     $event = new ShareBasketAddLineItemEvent($cart, $salesChannelContext, $shareBasketLineItemEntity),

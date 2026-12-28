@@ -30,7 +30,12 @@ class ShareBasketController extends AbstractController
     {
     }
 
-    #[Route(path: '/api/frosh/sharebasket/statistics', name: 'api.action.frosh.share-basket.statistics', methods: ['POST'])]
+    #[Route(
+        path: '/api/frosh/sharebasket/statistics',
+        name: 'api.action.frosh.share-basket.statistics',
+        defaults: ['_acl' => ['frosh_share_basket:read', 'frosh_share_basket_line_item:read', 'product:read']],
+        methods: ['POST'],
+    )]
     public function statistics(Request $request, Context $context): Response
     {
         $languageId = $request->get('languageId', $context->getLanguageId());

@@ -1,0 +1,26 @@
+{% block frosh_share_basket_items_modal %}
+    <sw-modal
+        :title="basket.basketId"
+        :is-loading="isLoading"
+        @modal-close="$emit('modal-close')"
+    >
+        {% block frosh_share_basket_items_modal_grid %}
+            <sw-entity-listing
+                v-if="lineItems"
+                :items="lineItems"
+                :repository="lineItemRepository"
+                :columns="columns"
+                :full-page="false"
+                :show-selection="false"
+                :show-actions="false"
+                :show-settings="false"
+                :allow-column-edit="false"
+                :allow-inline-edit="false"
+            >
+                <template #column-product.name="{ item }">
+                    {{ (item.type === 'product' && item.product?.translated?.name) || item.identifier }}
+                </template>
+            </sw-entity-listing>
+        {% endblock %}
+    </sw-modal>
+{% endblock %}

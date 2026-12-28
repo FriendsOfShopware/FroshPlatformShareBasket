@@ -1,0 +1,57 @@
+{% block frosh_share_basket_overview %}
+    <sw-page class="frosh-share-basket-overview">
+        {% block frosh_share_basket_overview_header %}
+            <template #smart-bar-header>
+                <h2>{{ $tc('frosh-share-basket.overview.title') }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block frosh_share_basket_overview_content %}
+            <template #content>
+                {% block frosh_share_basket_overview_grid %}
+                    <sw-entity-listing
+                        v-if="baskets"
+                        :items="baskets"
+                        :repository="basketRepository"
+                        :columns="columns"
+                        :show-selection="false"
+                        :show-actions="false"
+                        :show-settings="false"
+                        :allow-column-edit="false"
+                        :allow-inline-edit="false"
+                        sort-by="createdAt"
+                        sort-direction="DESC"
+                    >
+                        <template #column-basketId="{ item }">
+                            <a href="#" @click.prevent="selectedBasket = item">
+                                {{ item.basketId }}
+                            </a>
+                        </template>
+
+                        <template #column-createdAt="{ item }">
+                            {{ dateFilter(item.createdAt, { hour: '2-digit', minute: '2-digit' }) }}
+                        </template>
+
+                        <template #column-saveCount="{ item }">
+                            {{ item.saveCount }} x
+                        </template>
+
+                        <template #column-lineItems="{ item }">
+                            {{ item.lineItems.length }}
+                        </template>
+                    </sw-entity-listing>
+                {% endblock %}
+
+                <sw-loader v-if="isLoading" />
+
+                {% block frosh_share_basket_overview_modal %}
+                    <frosh-share-basket-items-modal
+                        v-if="selectedBasket"
+                        :basket="selectedBasket"
+                        @modal-close="selectedBasket = null"
+                    />
+                {% endblock %}
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

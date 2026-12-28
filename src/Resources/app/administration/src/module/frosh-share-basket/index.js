@@ -1,4 +1,7 @@
+import './acl';
+import './component/frosh-share-basket-items-modal';
 import './page/frosh-share-basket-list';
+import './page/frosh-share-basket-overview';
 
 const { Module } = Shopware;
 
@@ -14,6 +17,16 @@ Module.register('frosh-share-basket', {
         list: {
             component: 'frosh-share-basket-list',
             path: 'list',
+            meta: {
+                privilege: 'frosh_share_basket.viewer',
+            },
+        },
+        overview: {
+            component: 'frosh-share-basket-overview',
+            path: 'overview',
+            meta: {
+                privilege: 'frosh_share_basket.viewer',
+            },
         },
     },
 
@@ -24,6 +37,15 @@ Module.register('frosh-share-basket', {
             path: 'frosh.share.basket.list',
             icon: 'default-shopping-paper-bag-product',
             parent: 'sw-marketing',
+            privilege: 'frosh_share_basket.viewer',
+        },
+        {
+            label: 'frosh-share-basket.overview.title',
+            color: '#079FDF',
+            path: 'frosh.share.basket.overview',
+            icon: 'default-shopping-paper-bag-product',
+            parent: 'sw-marketing',
+            privilege: 'frosh_share_basket.viewer',
         },
     ],
 });

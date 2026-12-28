@@ -12,6 +12,20 @@
             "columnProductName": "Product",
             "columnProductSaveCount": "Saved",
             "columnProductQuantity": "Quantity"
+        },
+        "overview": {
+            "title": "Saved baskets",
+            "columnBasketId": "Basket ID",
+            "columnCreatedAt": "Saved on",
+            "columnLineItems": "Items",
+            "columnIdentifier": "Product number / code"
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "frosh_share_basket": {
+                "label": "Saved baskets"
+            }
         }
     }
 }

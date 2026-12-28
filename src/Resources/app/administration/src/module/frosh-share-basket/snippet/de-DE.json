@@ -12,6 +12,20 @@
             "columnProductName": "Produkte",
             "columnProductSaveCount": "Gespeichert",
             "columnProductQuantity": "Menge"
+        },
+        "overview": {
+            "title": "Gespeicherte Warenkörbe",
+            "columnBasketId": "Warenkorb-ID",
+            "columnCreatedAt": "Gespeichert am",
+            "columnLineItems": "Positionen",
+            "columnIdentifier": "Produktnummer / Code"
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "frosh_share_basket": {
+                "label": "Gespeicherte Warenkörbe"
+            }
         }
     }
 }

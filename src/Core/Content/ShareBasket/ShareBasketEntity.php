@@ -22,11 +22,11 @@ class ShareBasketEntity extends Entity
 
     protected string $salesChannelId;
 
-    protected SalesChannelEntity $salesChannel;
+    protected ?SalesChannelEntity $salesChannel = null;
 
     protected ?CustomerCollection $customers = null;
 
-    protected ShareBasketLineItemCollection $lineItems;
+    protected ?ShareBasketLineItemCollection $lineItems = null;
 
     public function getBasketId(): string
     {
@@ -68,7 +68,7 @@ class ShareBasketEntity extends Entity
         $this->salesChannelId = $salesChannelId;
     }
 
-    public function getSalesChannel(): SalesChannelEntity
+    public function getSalesChannel(): ?SalesChannelEntity
     {
         return $this->salesChannel;
     }
@@ -88,7 +88,7 @@ class ShareBasketEntity extends Entity
         $this->customers = $customers;
     }
 
-    public function getLineItems(): ShareBasketLineItemCollection
+    public function getLineItems(): ?ShareBasketLineItemCollection
     {
         return $this->lineItems;
     }
