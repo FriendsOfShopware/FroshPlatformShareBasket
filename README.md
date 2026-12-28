@@ -6,6 +6,7 @@ This plugin allows your customers to save the current basket and share it via li
 * Stores products and promotions.
 * Share via link, email, Facebook or WhatsApp.
 * The link can be conveniently copied to the clipboard by button.
+* Optional UTM parameters for shared links.
 * Configuration via the Shopware Admin.
 * Basic statistics about stored products.
 
